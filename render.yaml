@@ -1,0 +1,100 @@
+services:
+  # Web service — Flask dashboard + API
+  - type: web
+    name: emil-web
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 2 --bind 0.0.0.0:$PORT --timeout 120
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: SMTP_HOST
+        value: mail.active24.com
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_USER
+        value: treningy@sportqo.sk
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: IMAP_HOST
+        value: mail.active24.com
+      - key: IMAP_PORT
+        value: "993"
+      - key: IMAP_USER
+        value: treningy@sportqo.sk
+      - key: IMAP_PASSWORD
+        sync: false
+      - key: SLACK_BOT_TOKEN
+        sync: false
+      - key: SLACK_WEBHOOK_URL
+        sync: false
+      - key: SLACK_CHANNEL
+        value: "#emil-notifications"
+      - key: SLACK_SIGNING_SECRET
+        sync: false
+      - key: SERPAPI_KEY
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: emil-db
+          property: connectionString
+      - key: DASHBOARD_PASSWORD
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FLASK_ENV
+        value: production
+      - key: APP_URL
+        sync: false
+
+  # Background worker — IMAP listener + scheduler
+  - type: worker
+    name: emil-worker
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python worker.py
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: SMTP_HOST
+        value: mail.active24.com
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_USER
+        value: treningy@sportqo.sk
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: IMAP_HOST
+        value: mail.active24.com
+      - key: IMAP_PORT
+        value: "993"
+      - key: IMAP_USER
+        value: treningy@sportqo.sk
+      - key: IMAP_PASSWORD
+        sync: false
+      - key: SLACK_BOT_TOKEN
+        sync: false
+      - key: SLACK_WEBHOOK_URL
+        sync: false
+      - key: SLACK_CHANNEL
+        value: "#emil-notifications"
+      - key: SLACK_SIGNING_SECRET
+        sync: false
+      - key: SERPAPI_KEY
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: emil-db
+          property: connectionString
+      - key: SECRET_KEY
+        sync: false
+      - key: FLASK_ENV
+        value: production
+      - key: APP_URL
+        sync: false
+
+databases:
+  - name: emil-db
+    databaseName: emil
+    user: emil
+    plan: free

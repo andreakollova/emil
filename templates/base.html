@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Emil — Sportqo{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              orange: '#FF6B35',
+              navy: '#1a1a2e',
+              'navy-light': '#16213e',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          borderRadius: {
+            xl: '12px',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .sidebar-link { @apply flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-all; }
+    .sidebar-link.active { @apply bg-brand-orange text-white; }
+    .card { @apply bg-white rounded-xl shadow-sm border border-gray-100 p-6; }
+    .btn-primary { @apply bg-brand-orange hover:bg-orange-600 text-white font-medium px-4 py-2 rounded-xl transition-colors text-sm; }
+    .btn-secondary { @apply bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium px-4 py-2 rounded-xl transition-colors text-sm; }
+    .btn-danger { @apply bg-red-50 hover:bg-red-100 text-red-600 font-medium px-4 py-2 rounded-xl transition-colors text-sm; }
+    .badge { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium; }
+    .badge-green { @apply bg-green-50 text-green-700; }
+    .badge-blue { @apply bg-blue-50 text-blue-700; }
+    .badge-gray { @apply bg-gray-100 text-gray-600; }
+    .badge-red { @apply bg-red-50 text-red-700; }
+    .badge-dark { @apply bg-gray-800 text-gray-200; }
+    .badge-orange { @apply bg-orange-50 text-orange-700; }
+    .table-row { @apply border-b border-gray-50 hover:bg-gray-50/50 transition-colors; }
+    .table-row:nth-child(even) { @apply bg-gray-50/30; }
+    input, select { @apply border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange/30 focus:border-brand-orange; }
+  </style>
+</head>
+<body class="bg-gray-50 text-brand-navy">
+
+<div class="flex min-h-screen">
+  <!-- Sidebar -->
+  <aside class="w-60 bg-brand-navy flex-shrink-0 flex flex-col py-6 px-4">
+    <!-- Logo -->
+    <div class="mb-8 px-2">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 bg-brand-orange rounded-lg flex items-center justify-center">
+          <span class="text-white font-bold text-sm">E</span>
+        </div>
+        <div>
+          <div class="text-white font-semibold text-sm">Emil</div>
+          <div class="text-gray-400 text-xs">by Sportqo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="flex flex-col gap-1 flex-1">
+      <a href="/dashboard" class="sidebar-link {% if request.path == '/dashboard' %}active{% endif %}">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        Kontakty
+      </a>
+      <a href="/queue" class="sidebar-link {% if request.path == '/queue' %}active{% endif %}">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+        </svg>
+        Fronta emailov
+        {% set pending = namespace(count=0) %}
+        {% if pending_count is defined and pending_count > 0 %}
+          <span class="ml-auto bg-brand-orange text-white text-xs px-2 py-0.5 rounded-full">{{ pending_count }}</span>
+        {% endif %}
+      </a>
+      <a href="/scraper" class="sidebar-link {% if request.path == '/scraper' %}active{% endif %}">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        Scraper
+      </a>
+      <a href="/settings" class="sidebar-link {% if request.path == '/settings' %}active{% endif %}">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        Nastavenia
+      </a>
+    </nav>
+
+    <!-- Bottom -->
+    <div class="mt-auto px-2 pt-4 border-t border-white/10">
+      <div class="text-xs text-gray-500">Sportqo © 2024</div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="flex-1 overflow-auto">
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="px-8 pt-6">
+          {% for category, message in messages %}
+            <div class="mb-3 px-4 py-3 rounded-xl text-sm font-medium
+              {% if category == 'success' %}bg-green-50 text-green-800 border border-green-100
+              {% elif category == 'error' %}bg-red-50 text-red-800 border border-red-100
+              {% else %}bg-blue-50 text-blue-800 border border-blue-100{% endif %}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+</body>
+</html>

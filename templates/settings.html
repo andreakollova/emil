@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Nastavenia — Emil{% endblock %}
+
+{% block content %}
+<div class="p-8 max-w-2xl">
+
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-2xl font-semibold text-brand-navy">Nastavenia</h1>
+    <p class="text-gray-500 text-sm mt-1">Konfigurácia systému Emil</p>
+  </div>
+
+  <form method="post" action="/settings" class="flex flex-col gap-6">
+
+    <!-- Automatizácia -->
+    <div class="card">
+      <h2 class="text-base font-semibold text-brand-navy mb-5">Automatizácia</h2>
+      <div class="flex flex-col gap-5">
+
+        <!-- Auto send toggle -->
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-sm font-medium text-brand-navy">Automatické odosielanie</div>
+            <div class="text-xs text-gray-500 mt-0.5">Systém bude sám odosielať emaily podľa harmonogramu</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="hidden" name="auto_send" value="false" />
+            <input type="checkbox" name="auto_send" value="true" class="sr-only peer"
+              {% if settings.auto_send == 'true' %}checked{% endif %} />
+            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-orange"></div>
+          </label>
+        </div>
+
+        <!-- Auto reply toggle -->
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-sm font-medium text-brand-navy">Automatické odpovedanie</div>
+            <div class="text-xs text-gray-500 mt-0.5">Agent automaticky odpovie na jednoduché správy po oneskorení</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="hidden" name="auto_reply" value="false" />
+            <input type="checkbox" name="auto_reply" value="true" class="sr-only peer"
+              {% if settings.auto_reply == 'true' %}checked{% endif %} />
+            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-orange"></div>
+          </label>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Časovanie -->
+    <div class="card">
+      <h2 class="text-base font-semibold text-brand-navy mb-5">Časovanie</h2>
+      <div class="grid grid-cols-2 gap-5">
+
+        <div>
+          <label class="block text-sm font-medium text-brand-navy mb-1.5">
+            Oneskorenie odpovedí (hodiny)
+          </label>
+          <input type="number" name="reply_delay_hours" min="1" max="48"
+            value="{{ settings.reply_delay_hours }}" class="w-full" />
+          <p class="text-xs text-gray-400 mt-1">Minimálna pauza pred automatickou odpoveďou</p>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-brand-navy mb-1.5">
+            Čas denného odosielania
+          </label>
+          <input type="time" name="daily_send_time" value="{{ settings.daily_send_time }}" class="w-full" />
+          <p class="text-xs text-gray-400 mt-1">Každý deň o tejto hodine</p>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-brand-navy mb-1.5">
+            Denný limit emailov
+          </label>
+          <input type="number" name="daily_limit" min="1" max="500"
+            value="{{ settings.daily_limit }}" class="w-full" />
+          <p class="text-xs text-gray-400 mt-1">Max. počet outreach emailov za deň</p>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-brand-navy mb-1.5">
+            Dátum začiatku warm-up
+          </label>
+          <input type="date" name="warmup_start_date"
+            value="{{ settings.warmup_start_date }}" class="w-full" />
+          <p class="text-xs text-gray-400 mt-1">Týždeň 1: max 20/deň · Týždeň 2: max 50/deň · Potom plný limit</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Save -->
+    <div class="flex justify-start">
+      <button type="submit" class="btn-primary px-6 py-2.5">Uložiť nastavenia</button>
+    </div>
+
+  </form>
+
+  <!-- Manual actions -->
+  <div class="card mt-6">
+    <h2 class="text-base font-semibold text-brand-navy mb-5">Manuálne akcie</h2>
+    <div class="flex flex-col gap-3">
+
+      <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+        <div>
+          <div class="text-sm font-medium text-brand-navy">Spustiť scraper</div>
+          <div class="text-xs text-gray-500 mt-0.5">Vyhľadá nové kluby a trénerov na Slovensku (SerpAPI)</div>
+        </div>
+        <form method="post" action="/scraper/run">
+          <button type="submit" class="btn-secondary">Spustiť</button>
+        </form>
+      </div>
+
+      <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+        <div>
+          <div class="text-sm font-medium text-brand-navy">Spustiť dnešný outreach</div>
+          <div class="text-xs text-gray-500 mt-0.5">Vygeneruje a odošle emaily pre nové kontakty</div>
+        </div>
+        <form method="post" action="/settings/run-outreach">
+          <button type="submit" class="btn-primary">Spustiť</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Warmup info -->
+  <div class="mt-4 p-4 bg-orange-50 border border-orange-100 rounded-xl text-sm text-orange-800">
+    <strong>Warm-up režim:</strong>
+    Ak je nastav dátum začiatku warm-up, systém automaticky obmedzuje denný limit:
+    prvý týždeň max 20 emailov/deň, druhý týždeň max 50 emailov/deň, potom plný nastavený limit.
+  </div>
+
+</div>
+{% endblock %}

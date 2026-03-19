@@ -1,0 +1,34 @@
+/* Emil — Sportqo custom styles */
+/* Tailwind handles most styling via CDN; this file is for any overrides */
+
+:root {
+  --brand-orange: #FF6B35;
+  --brand-navy: #1a1a2e;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Better focus states */
+*:focus-visible {
+  outline: 2px solid var(--brand-orange);
+  outline-offset: 2px;
+}
+
+/* Toggle switch fix for Tailwind CDN */
+.peer:checked ~ .peer-checked\:bg-brand-orange {
+  background-color: var(--brand-orange);
+}
+
+/* Table hover */
+tbody tr:hover {
+  background-color: rgba(249, 250, 251, 0.8);
+}
+
+/* Textarea monospace for email editing */
+textarea[name="body"] {
+  font-family: 'Inter', monospace;
+  line-height: 1.6;
+}

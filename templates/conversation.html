@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Konverzácia — {{ contact.club_name }}{% endblock %}
+
+{% block content %}
+<div class="p-8">
+
+  <!-- Header -->
+  <div class="flex items-center gap-4 mb-8">
+    <a href="/dashboard" class="text-gray-400 hover:text-brand-navy transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      </svg>
+    </a>
+    <div>
+      <h1 class="text-2xl font-semibold text-brand-navy">{{ contact.club_name }}</h1>
+      <p class="text-gray-500 text-sm mt-0.5">
+        {{ contact.email }}
+        {% if contact.sport %} · {{ contact.sport }}{% endif %}
+        {% if contact.city %} · {{ contact.city }}{% endif %}
+      </p>
+    </div>
+    <div class="ml-auto flex items-center gap-3">
+      {% if contact.status == 'replied' %}
+        <span class="badge badge-green">Odpovedal</span>
+      {% elif contact.status == 'contacted' %}
+        <span class="badge badge-blue">Kontaktovaný</span>
+      {% elif contact.status == 'new' %}
+        <span class="badge badge-gray">Nový</span>
+      {% elif contact.status == 'escalated' %}
+        <span class="badge badge-red">Eskalovaný</span>
+      {% elif contact.status == 'unsubscribed' %}
+        <span class="badge badge-dark">Odhlásený</span>
+      {% endif %}
+      {% if contact.status != 'unsubscribed' and contact.status != 'no_response' %}
+      <form method="post" action="/contact/{{ contact.id }}/send">
+        <button type="submit" class="btn-primary text-xs">Poslať ďalší email</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Emails -->
+  {% if emails %}
+  <div class="flex flex-col gap-4 max-w-2xl">
+    {% for email in emails %}
+    <div class="{% if email.direction == 'outbound' %}ml-8{% else %}mr-8{% endif %}">
+      <div class="card {% if email.direction == 'inbound' %}border-l-4 border-l-brand-orange{% endif %}">
+        <!-- Email meta -->
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            {% if email.direction == 'outbound' %}
+              <span class="badge badge-blue">
+                {{ 'Jakub' if email.agent == 'jakub' else 'Janka' }}
+              </span>
+              <span class="text-xs text-gray-400">→ {{ contact.email }}</span>
+            {% else %}
+              <span class="badge badge-orange">{{ contact.club_name }}</span>
+              <span class="text-xs text-gray-400">→ treningy@sportqo.sk</span>
+            {% endif %}
+            {% if email.sequence_number and email.sequence_number > 0 %}
+              <span class="text-xs text-gray-300">Email #{{ email.sequence_number }}</span>
+            {% endif %}
+          </div>
+          <span class="text-xs text-gray-400">
+            {% if email.sent_at %}{{ email.sent_at.strftime('%d.%m.%Y %H:%M') }}
+            {% elif email.received_at %}{{ email.received_at.strftime('%d.%m.%Y %H:%M') }}
+            {% endif %}
+          </span>
+        </div>
+
+        <!-- Subject -->
+        <div class="text-sm font-semibold text-brand-navy mb-2">{{ email.subject or '(bez predmetu)' }}</div>
+
+        <!-- Body -->
+        <div class="text-sm text-gray-700 whitespace-pre-line leading-relaxed">{{ email.body }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card text-center py-12 max-w-2xl">
+    <p class="text-gray-400">Žiadne emaily v tejto konverzácii.</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
